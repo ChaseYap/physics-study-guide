@@ -1,0 +1,35 @@
+/*
+ * Brand tokens: palette, fonts, motion. Every component and the 3D scene
+ * read from these variables. Rebrand by editing this file (plus src/brand.ts
+ * and src/fonts.ts).
+ *
+ * Palette idea: engineering paper, blue-black pen ink, and one highlighter.
+ */
+:root {
+  /* Palette */
+  --paper: #eef0ea;       /* page ground: pale engineering-pad green-grey */
+  --sheet: #f8f9f5;       /* raised surface: worked-example panels */
+  --ink: #13213a;         /* text, primary actions, blue-black pen */
+  --graphite: #535c69;    /* secondary text (6:1 on paper) */
+  --rule: #c9cfc6;        /* hairlines */
+  --rule-strong: #9aa39b; /* hairlines that must read as structure */
+  --marker: #f4d21f;      /* the one accent: highlighter yellow, fills only */
+  --marker-soft: #f8e57a; /* highlighter wash behind answers */
+
+  /* Fonts (loaded in src/fonts.ts) */
+  --font-display: var(--font-brand-display), ui-sans-serif, system-ui, sans-serif;
+  --font-text: var(--font-brand-text), ui-serif, Georgia, serif;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --d-press: 100ms;
+  --d-small: 180ms;
+  --d-panel: 280ms;
+  --d-page: 450ms;
+
+  /* Layout */
+  --wrap: 1320px;
+  --gutter: clamp(20px, 5vw, 64px);
+  --radius: 14px;
+  --radius-sm: 8px;
+}

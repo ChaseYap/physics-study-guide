@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+const BASE = process.argv[2] ?? "http://localhost:3218";
+const b = await chromium.launch({ channel: "msedge", headless: true });
+const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+await p.goto(BASE + "/units/tools-of-physics", { waitUntil: "networkidle" });
+await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } });
+const ex = p.locator(".example").nth(1);
+await ex.scrollIntoViewIfNeeded(); await p.waitForTimeout(600);
+await ex.screenshot({ path: "qa/out/crop-375-example.png" });
+await p.evaluate(() => scrollTo(0, document.querySelector("#examples").offsetTop - 20)); await p.waitForTimeout(700);
+await p.screenshot({ path: "qa/out/crop-375-tabs.png" });
+await b.close();

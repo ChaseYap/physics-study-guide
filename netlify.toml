@@ -1,0 +1,9 @@
+# Netlify builds the site from this repo on every push to main and detects
+# Next.js on its own; this only pins the build command, the output folder
+# and a Node version Next.js 16 supports (20.9 or later).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
