@@ -53,14 +53,12 @@ jobs:
         with:
           node-version: "20"
           cache: ${{ steps.detect-package-manager.outputs.manager }}
+      # No static_site_generator here: it writes its own next.config.js, which
+      # Next.js reads instead of next.config.ts, dropping the Tailwind build and
+      # cache components. The base path comes from PAGES_BASE_PATH below, and
+      # next.config.ts already turns off image optimisation.
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        with:
-          # Automatically inject basePath in your Next.js configuration file and disable
-          # server side image optimization (https://nextjs.org/docs/api-reference/next/image#unoptimized).
-          #
-          # You may remove this line if you want to manage the configuration yourself.
-          static_site_generator: next
       - name: Restore cache
         uses: actions/cache@v4
         with:
@@ -74,7 +72,11 @@ jobs:
       - name: Install dependencies
         run: ${{ steps.detect-package-manager.outputs.manager }} ${{ steps.detect-package-manager.outputs.command }}
       - name: Build with Next.js
-        run: ${{ steps.detect-package-manager.outputs.runner }} next build
+        # npm run build, not next build: the postbuild step fixes the prefetch file names.
+        run: npm run build
+        env:
+          # Pages serves the site under /<repo>; Netlify builds the same code at the root.
+          PAGES_BASE_PATH: /physics-study-guide
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
