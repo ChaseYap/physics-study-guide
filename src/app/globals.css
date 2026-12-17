@@ -879,24 +879,29 @@ h4 {
   border-radius: 50%;
   background: var(--ink);
 }
+/* Drawn at the full 90 px of the "Push" disc and scaled down to 36 px at rest
+   (Cursor.tsx), so it stays sharp at every size. The edge is a 2.5 px inset
+   shadow (a border would be rounded down to 2 px) so it reads as 1 px at rest.
+   No will-change on the circle: it would keep the disc painted at its resting
+   size and stretch that picture when it grows. */
 .cursor-ring {
-  width: 36px;
-  height: 36px;
-  margin: -18px 0 0 -18px;
+  width: 90px;
+  height: 90px;
+  margin: -45px 0 0 -45px;
 }
 .cursor-ring-circle {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid var(--ink);
-  will-change: transform;
-  transition: border-color var(--d-small) var(--ease);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2.5px currentColor;
+  transition: color var(--d-small) var(--ease);
 }
 .cursor-dot {
   transition: background-color var(--d-small) var(--ease);
 }
 html[data-cursor-tone="light"] .cursor-ring-circle {
-  border-color: var(--sheet);
+  color: var(--sheet);
 }
 html[data-cursor-tone="light"] .cursor-dot {
   background: var(--sheet);
@@ -917,8 +922,9 @@ html[data-cursor-tone="light"] .cursor-dot {
 }
 /* Tag: the label hangs below-right of the ring, so the thing pointed at stays in view. */
 [data-cursor-mode="tag"] .cursor-label {
-  left: 100%;
-  top: 100%;
+  /* below-right of the 36 px resting ring, not of the 90 px box around it */
+  left: calc(50% + 18px);
+  top: calc(50% + 18px);
   transform: translate(2px, 2px);
   padding: 5px 9px;
   border-radius: 999px;

@@ -107,6 +107,11 @@ const INSPECT_MS = 180;
 const MOVE_PX = 6;
 /* Per-step velocity factor near a resting pointer (0.85^15 is about 0.09). */
 const HOLD_DAMP = 0.85;
+/* The pushing ball eases toward the mouse (this share of the gap per step) and */
+/* never moves more than PUSH_STEP per step (about 6 units a second), so a fast */
+/* flick nudges the pieces instead of flinging them. */
+const PUSH_EASE = 0.2;
+const PUSH_STEP = 0.1;
 /* Outline width in world units (about 3 px on the desktop stage). */
 const OUTLINE = 0.045;
 
@@ -344,7 +349,7 @@ export default function PhysicsScene({
         shadow-bias={-0.0004}
       />
 
-      <Physics gravity={[0, -10, 0]} timeStep={1 / 60} interpolate paused={frameloop === "never" || hold}>
+      <Physics gravity={[0, -12, 0]} timeStep={1 / 60} interpolate paused={frameloop === "never" || hold}>
         <Tray halfW={halfW} />
         <PointerBody pointer={pointer} stageRef={stageRef} halfW={halfW} />
         <Bodies
@@ -471,6 +476,7 @@ function PointerBody({
   const gl = useThree((s) => s.gl);
   const pos = useRef(new THREE.Vector3(0, -20, 0));
   const park = useRef(new THREE.Vector3());
+  const step = useRef(new THREE.Vector3());
 
   useEffect(() => {
     const el = stageRef.current;
@@ -506,7 +512,9 @@ function PointerBody({
     const p = pointer.current;
     if (p.active && !resting(p)) {
       if (pos.current.y < -5) pos.current.copy(p.target);
-      pos.current.lerp(p.target, 0.35);
+      step.current.subVectors(p.target, pos.current).multiplyScalar(PUSH_EASE);
+      if (step.current.length() > PUSH_STEP) step.current.setLength(PUSH_STEP);
+      pos.current.add(step.current);
     } else if (p.active) {
       // Resting: sink below the floor where it is, and rise again from there
       // when the pointer moves on.
@@ -708,7 +716,7 @@ function Bodies({
         continue;
       }
       if (d < 0.7 || d > 3.2) continue;
-      const k = 0.018 * b.mass() * (1 - d / 3.2);
+      const k = 0.012 * b.mass() * (1 - d / 3.2);
       b.applyImpulse({ x: (dx / d) * k, y: 0, z: (dz / d) * k }, true);
     }
   });
@@ -824,10 +832,11 @@ function Bodies({
           colliders={false}
           position={s.spawn}
           rotation={s.rot}
-          linearDamping={0.25}
-          angularDamping={0.35}
+          // Weighty: drag and spin die away quickly and landings barely bounce.
+          linearDamping={0.6}
+          angularDamping={0.9}
           friction={0.7}
-          restitution={0.25}
+          restitution={0.12}
           // The ruler is 5 cm thick; stop it passing through things at speed.
           ccd={s.kind === "ruler" || s.kind === "puck"}
           canSleep

@@ -27,14 +27,20 @@ const DARK = ".btn";
  * pointing at something the filled ring would cover (a piece in the hero).
  * An element whose data-cursor changes under a still pointer dispatches
  * "cursor:refresh" on window so the cursor reads it again.
+ *
+ * The ring is drawn at its largest size (the 90 px "Push" disc) and scaled
+ * down for every other mode: a browser that scales a small circle up shows a
+ * soft, blocky edge, while scaling a large one down stays sharp.
  */
+/** Ring scale per mode, as a fraction of the full 90 px disc (36 px at rest). */
+const RING = { idle: 0.4, link: 0.68, view: 1, tag: 0.4, text: 0.18, field: 0.4, hidden: 0.4 } as const;
 export function Cursor() {
   const [on, setOn] = useState(false);
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
   const rx = useSpring(x, SPRING);
   const ry = useSpring(y, SPRING);
-  const ringScale = useSpring(1, SPRING);
+  const ringScale = useSpring(RING.idle, SPRING);
   const ringOpacity = useMotionValue(1);
   const fillOpacity = useMotionValue(0);
   const dotOpacity = useMotionValue(1);
@@ -56,8 +62,7 @@ export function Cursor() {
       if (next === mode.current && next !== "view" && next !== "tag") return;
       mode.current = next;
       root.dataset.cursorMode = next;
-      const scale = { idle: 1, link: 1.7, view: 2.5, tag: 1, text: 0.45, field: 1, hidden: 1 }[next];
-      ringScale.set(scale);
+      ringScale.set(RING[next]);
       animate(fillOpacity, next === "view" ? 1 : 0, fade);
       animate(labelOpacity, next === "view" || next === "tag" ? 1 : 0, fade);
       animate(ringOpacity, next === "field" || next === "hidden" ? 0 : 1, fade);
