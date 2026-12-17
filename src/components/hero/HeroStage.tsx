@@ -7,6 +7,9 @@ import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { allowsRichMotion, hasWebGL } from "@/lib/capabilities";
 import { KIT, PIECE, type Pick, type PickHow } from "./kitUnits";
 
+/** "" on Netlify, "/physics-study-guide" on GitHub Pages (next.config.ts). */
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 const PhysicsScene = dynamic(() => import("./PhysicsScene"), { ssr: false, loading: () => null });
 
 /** Catches a failure inside the 3D scene so it can't take the page down. */
@@ -139,10 +142,10 @@ export function HeroStage({ units }: { units: UnitInfo[] }) {
       >
         {/* A square still for the 1:1 phone stage, so the pile is not cropped at the sides. */}
         <picture>
-          <source media="(max-width: 767px)" srcSet="/hero-still-sq.jpg" width={700} height={700} />
+          <source media="(max-width: 767px)" srcSet={`${BASE}/hero-still-sq.jpg`} width={700} height={700} />
           <img
             className="hero-still"
-            src="/hero-still.jpg"
+            src={`${BASE}/hero-still.jpg`}
             alt=""
             width={1463}
             height={732}

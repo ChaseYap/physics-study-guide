@@ -1,9 +1,9 @@
-# Netlify builds the site from this repo on every push to main and detects
-# Next.js on its own; this only pins the build command, the output folder
-# and a Node version Next.js 16 supports (20.9 or later).
+# Netlify builds the site from this repo on every push to main. The site is a
+# static export (next.config.ts), so Netlify serves the out/ folder at the
+# root; GitHub Pages serves the same build under /physics-study-guide.
 [build]
   command = "npm run build"
-  publish = ".next"
+  publish = "out"
 
 [build.environment]
   NODE_VERSION = "22"

@@ -30,8 +30,8 @@ your teacher's formula sheet is the final word on notation.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # production build
-npm start          # serve the production build
+npm run build      # static build in out/
+npx serve out      # or any static file server, to look at the build
 ```
 
 ## Where things are
@@ -48,11 +48,15 @@ time), Motion, Lenis, React Three Fiber and Rapier.
 
 ## Checks
 
-`qa/` holds Playwright scripts that run against a production build on port
-3217 (`npm run build`, then `npx next start -p 3217`), for example
+`qa/` holds Playwright scripts that run against the static build served on
+port 3217 (`npm run build`, then any static server on `out/`), for example
 `node qa/axe.mjs` (accessibility) or `node qa/live-examples.mjs`. They use
 Microsoft Edge through Playwright's `msedge` channel.
 
 ## Deploy
 
-Netlify builds from this repository on every push to `main` (`netlify.toml`).
+Every push to `main` publishes the same static build in two places:
+
+- Netlify, at the root: https://physics-study-guide.netlify.app (`netlify.toml`)
+- GitHub Pages, under the repo name: https://chaseyap.github.io/physics-study-guide
+  (`.github/workflows/nextjs.yml`, which sets `PAGES_BASE_PATH`)

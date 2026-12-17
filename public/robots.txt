@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://physics-study-guide.netlify.app/sitemap.xml
